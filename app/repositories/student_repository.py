@@ -16,16 +16,38 @@ class InMemoryStudentRepository:
         self._students: dict[UUID, StudentRead] = {}
 
     def create(self, payload: StudentCreate) -> StudentRead:
-        raise NotImplementedError
+        student_id = UUID(int=len(self._students) + 1)
+        student = StudentRead(id=student_id, **payload.model_dump())
+        self._students[student_id] = student
+        return student
 
     def list(self, *, variant_filter: str | None = None) -> list[StudentRead]:
-        raise NotImplementedError
+        students = list(self._students.values())
+        if variant_filter:
+            students = [
+                student for student in students
+                if variant_filter.lower() in student.group_code.lower()
+            ]
+
+        return students
 
     def get(self, student_id: UUID) -> StudentRead:
-        raise NotImplementedError
+        student = self._students.get(student_id)
+
+        if student is None:
+            raise StudentNotFoundError(student_id)
+        return student
 
     def update(self, student_id: UUID, payload: StudentUpdate) -> StudentRead:
-        raise NotImplementedError
+        student = self.get(student_id)
+
+        update_data = payload.model_dump(exclude_none=True)
+
+        updated_student = student.model_copy(update=update_data)
+
+        self._students[student_id] = updated_student
+
+        return updated_student
 
     def clear(self) -> None:
         self._students.clear()
