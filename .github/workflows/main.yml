@@ -44,4 +44,4 @@ jobs:
 
         run: |
 
-          pytest
+          pytest -m pytest
