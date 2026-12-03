@@ -22,5 +22,5 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-[tool.setuptools.packages.find]
-include = ["app*"]
+[tool.setuptools]
+packages = ["app"]
