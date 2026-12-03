@@ -38,3 +38,5 @@ def update_student(student_id: UUID, payload: StudentUpdate):
         return student_repository.update(student_id, payload)
     except StudentNotFoundError:
         raise HTTPException(status_code=404, detail="Student not found")
+    except DuplicateEmailError:
+        raise HTTPException(status_code=409, detail="Email already exists")
