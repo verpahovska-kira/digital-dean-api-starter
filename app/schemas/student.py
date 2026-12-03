@@ -1,26 +1,35 @@
-from pydantic import BaseModel, ConfigDict
+from uuid import UUID
 
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 class StrictModel(BaseModel):
     """Базова модель, яка не приймає невідомих полів."""
 
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
+    model_config = ConfigDict(
+        extra="forbid",
+        str_strip_whitespace=True
+    )
 class StudentCreate(StrictModel):
-    # TODO: додайте full_name, email і group_code з обмеженнями.
-    full_name: str
-    email: str
-    group_code: str
+    """Модель створення студента."""
 
-
+    full_name: str = Field(min_length=1, max_length=120)
+    email: EmailStr
+    group_code: str = Field(
+        pattern=r"^[A-ZА-ЯІЇЄҐ0-9]+-\d{2}$"
+    )
 class StudentRead(StudentCreate):
-    # TODO: додайте серверний ідентифікатор id.
-    id: int
+    """Модель отримання даних студента."""
 
-
+    id: UUID
+    
 class StudentUpdate(StrictModel):
-    # TODO: оголосіть дозволені необов’язкові поля для часткового оновлення.
-    full_name: str | None = None
-    email: str | None = None
-    grout_code: str | None = None
+    """Модель часткового оновлення студента."""
+
+full_name: str | None = Field(
+    default=None, min_length=1, max_length=120
+)
+email: EmailStr | None = None
+group_code: str | None = Field(
+    default=None,
+    pattern=r"^[A-ZА-ЯІЇЄҐ0-9]+-\d{2}$"
+)
