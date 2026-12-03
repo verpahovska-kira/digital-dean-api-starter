@@ -52,11 +52,21 @@ return student
 
         update_data = payload.model_dump(exclude_none=True)
 
-        updated_student = student.model_copy(update=update_data)
+        if "email" in update_data:
+            new_email = update_data["email"].lower()
 
-        self._students[student_id] = updated_student
+            for other_id, other_student in self._students.items():
+                if (
+                    other_id != student_id
+                    and other_student.email.lower() == new_email
+                ):
+                    raise DuplicateEmailError(new_email)
 
-        return updated_student
+updated_student = student.model_copy(update=update_data)
+
+self._students[student_id] = updated_student
+
+return updated_student
 
     def clear(self) -> None:
         self._students.clear()
