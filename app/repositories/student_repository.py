@@ -1,4 +1,4 @@
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from app.schemas.student import StudentCreate, StudentRead, StudentUpdate
 
@@ -16,10 +16,19 @@ class InMemoryStudentRepository:
         self._students: dict[UUID, StudentRead] = {}
 
     def create(self, payload: StudentCreate) -> StudentRead:
-        student_id = UUID(int=len(self._students) + 1)
-        student = StudentRead(id=student_id, **payload.model_dump())
-        self._students[student_id] = student
-        return student
+        if any(
+            student.email.lower() == payload.email.lower()
+            for student in self._students.values()
+        ):
+            raise DuplicateEmailError(payload.email)
+
+        student_id = uuid4()
+        student = StudentRead(
+            id=student_id,
+            **payload.model_dump()
+)
+self._students[student_id] = student
+return student
 
     def list(self, *, variant_filter: str | None = None) -> list[StudentRead]:
         students = list(self._students.values())
